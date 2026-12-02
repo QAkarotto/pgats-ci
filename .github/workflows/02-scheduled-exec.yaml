@@ -1,59 +1,39 @@
 # CI de Nível 02 - Execução Agendada
-
-# nome da pipeline
 name: 'N2 - Execução Agendada'
-
-# gatilhos / triggers - regras de disparo
-# gatilho manual = workflow_dispatch
-# gatilho agendado = schedule
 
 on:
   workflow_dispatch:
-
   schedule:
-    # cronograma de execução
-    # 1 - minuto, 2 - hora, 3 dia do mês, 4 - mês, 5 - dia da semana
-
-    #Roda a cada 30 minutos
-   # - cron: '*/30 * * * *'
-
-    #Roda toda sexta-feira à meia noite
+    # Roda toda segunda-feira à meia-noite UTC (0 0 * * 1)
     - cron: '0 0 * * 1'
 
-#tarefas dentro da pipeline = jobs
-
 jobs:
-  #nome do job
   e2e-tests:
-    # maquina onde o job vai rodar
     runs-on: ubuntu-latest
 
-    # passos do job
     steps:
-      # clone do projeto
+      # Clone do projeto
       - uses: actions/checkout@v4
 
-      # instalção do node
+      # Instalação do Node LTS e cache do Yarn
       - uses: actions/setup-node@v4
         with:
-          node-version: 24.x
+          node-version: 'lts/*'
+          cache: 'yarn'
 
-      # instalação do Yarn
-      - name: Instalando Yarn
-        run: npm install -g yarn
-
-      #   instalação das dependências
+      # Instalação das dependências usando o yarn.lock atualizado
       - name: Instalando dependências
-        run: yarn
+        run: yarn install --frozen-lockfile
 
-      # instalação dos Browsers do Playwright
+      # Instalação dos browsers e dependências do Ubuntu (--with-deps)
       - name: Instalando Browsers do Playwright
-        run: yarn playwright install
+        run: yarn playwright install --with-deps
 
-      # executar os testes e2e
+      # Executar os testes e2e
       - name: Executando testes e2e
         run: yarn run e2e
 
+      # Salvar relatórios de testes
       - name: Salvando relatórios de testes
         uses: actions/upload-artifact@v4
         if: ${{ always() }}
